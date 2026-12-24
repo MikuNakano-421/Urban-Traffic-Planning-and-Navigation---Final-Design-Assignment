@@ -20,34 +20,31 @@ void dijkstra(int start, Metric metric, const ModeSelection &selected,
     heapInit();
     heapPush(start,0);
 
-    for(int i = 0; i < n; i++){
-        //找未访问中 dist 最小的城市 u
-        int u = -1;
-        int min = INF;
-        for(int w = 0; w < n; w++){
-            if( !visited[w] && dist[w] < min){
-                u = w;
-                min = dist[w];
-            }
-        } 
-        
-        if(u == -1 || dist[u] == INF) break;
+    while(!heapEmpty()){
+        HeapNode cur = heapTop();
+        heapPop();
 
-        visited[u] = true;
+        int u = cur.vertex;
+        // 堆中可能有同一个城市的旧记录，距离已过期就跳过
+        if(cur.dist != dist[u]) continue;
 
         //循环三种交通方式,找出在相同方案下数值最小的交通方式
-        for(int v = 0; v < n; v++){
-            for(int mode = 0; mode < 3; mode++){
-                int w = getWeight(mode,u,v,metric);
-                
-                if(!visited[v] && (dist[u] + w) < dist[v]){
+        for (int v = 0; v < n; v++) {
+            for (int mode = 0; mode < 3; mode++) {
+                if (!selected.isAllowed(mode)) continue;
+
+                int w = getWeight(mode, u, v, metric);
+                if (w == INF) continue;
+
+                if (dist[u] + w < dist[v]) {
                     dist[v] = dist[u] + w;
                     preInfo[v].preVex = u;
                     preInfo[v].transportMode = static_cast<TransportMode>(mode);
+                    heapPush(v, dist[v]);
                 }
             }
         }
-    } 
+    }
 }
 
 void queryAll(int start, int end, const ModeSelection &selected) {
