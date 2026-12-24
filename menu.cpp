@@ -2,6 +2,7 @@
 #include "menu.h"
 #include "config.h"
 #include "mst.h"
+#include "connectivity.h"
 
 // 读取交通方式选择：1~7 对应不同组合
 static bool readModeSelection(ModeSelection &selected){
@@ -144,6 +145,42 @@ void handleAddEdge(int mode){
     addEdge(mode, u, v, cost, time, dist);
     cout << "添加成功: " << uName << " -> " << vName
          << "（" << modeName << "）" << endl;
+}
+
+static bool readEndpoints(int& start, int& end) {
+    string startName, endName;
+    cout << "请输入起点城市: ";
+    if (!(cin >> startName)) return false;
+    cout << "请输入终点城市: ";
+    if (!(cin >> endName)) return false;
+
+    start = getCityId(startName);
+    end = getCityId(endName);
+    if (start == -1 || end == -1) {
+        cout << "城市不存在" << endl;
+        return false;
+    }
+    return true;
+}
+
+void handleConnectivity() {
+    int start, end;
+    if (!readEndpoints(start, end)) return;
+    cout << getCityName(start) << " -> " << getCityName(end)
+         << (isReachable(start, end) ? " 可达" : " 不可达") << endl;
+}
+
+void handleRemoveEdge() {
+    int choice;
+    cout << "请选择要删除的交通方式（1 公路，2 铁路，3 航空）: ";
+    if (!(cin >> choice)) return;
+    if (choice < 1 || choice > 3) {
+        cout << "无效选择" << endl;
+        return;
+    }
+    int start, end;
+    if (!readEndpoints(start, end)) return;
+    cout << (removeEdge(choice - 1, start, end) ? "删除成功" : "指定线路不存在") << endl;
 }
 
 void handleQuery(){

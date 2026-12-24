@@ -11,7 +11,9 @@ void printMenu() {
     cout << "7. 打印交通图" << endl;
     cout << "8. 保存文件" << endl;
     cout << "9. 加载文件" << endl;
-    cout << "10. 道路修建（最小生成树）" << endl;
+    cout << "10. 判断城市连通性（BFS，允许换乘）" << endl;
+    cout << "11. 删除单向线路" << endl;
+    cout << "12. 道路修建（最小生成树）" << endl;
     cout << "0. 退出" << endl;
     cout << "请输入选择: ";
 }
@@ -23,6 +25,7 @@ int main(){
         printMenu();
 
         if (!(cin >> choice)) {
+            if (cin.eof()) return 0;
             cin.clear();
             cin.ignore(1024, '\n');
             cout << "输入非法，请输入数字" << endl;
@@ -58,6 +61,12 @@ int main(){
                 handleLoad();
                 break;
             case 10:
+                handleConnectivity();
+                break;
+            case 11:
+                handleRemoveEdge();
+                break;
+            case 12:
                 handleMST();
                 break;
             case 0:
