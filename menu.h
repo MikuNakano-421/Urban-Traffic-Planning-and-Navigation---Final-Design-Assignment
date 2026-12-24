@@ -7,6 +7,7 @@
 #include "floyd.h"
 
 
+
 //添加城市
 void handleAddCity();
 //添加边
@@ -21,6 +22,8 @@ void handleQueryFloyd();
 void handleSave();
 //加载文件
 void handleLoad();
+// 道路修建（最小生成树）
+void handleMST();
 
 
 #endif

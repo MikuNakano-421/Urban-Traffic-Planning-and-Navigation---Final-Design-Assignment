@@ -13,6 +13,7 @@ void printMenu() {
     cout << "9. 加载文件" << endl;
     cout << "10. 判断城市连通性（BFS，允许换乘）" << endl;
     cout << "11. 删除单向线路" << endl;
+    cout << "12. 道路修建（最小生成树）" << endl;
     cout << "0. 退出" << endl;
     cout << "请输入选择: ";
 }
@@ -64,6 +65,9 @@ int main(){
                 break;
             case 11:
                 handleRemoveEdge();
+                break;
+            case 12:
+                handleMST();
                 break;
             case 0:
                 cout << "退出程序" << endl;
