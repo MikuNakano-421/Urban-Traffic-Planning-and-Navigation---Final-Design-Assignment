@@ -5,7 +5,8 @@
 #include "pathprinter.h"
 
 // 求任意两点在给定目标下的最短路径
-void floyd(int mode, Metric metric,vector<vector<int>>& dist,vector<vector<PreInfo>>& preInfo){
+void floyd(const ModeSelection &selected, Metric metric,
+           vector<vector<int>>& dist, vector<vector<PreInfo>>& preInfo){
     int n = getCityNum();
 
     dist.assign(n,vector<int>(n,INF));
@@ -17,12 +18,25 @@ void floyd(int mode, Metric metric,vector<vector<int>>& dist,vector<vector<PreIn
     //各队顶点之间初始已知路径及距离
     for(int u = 0; u < n; u++){
         for(int v = 0; v < n; v++){
-            int w = getWeight(mode,u,v,metric);
+            if(u == v) continue;
 
-            if(w < INF && u != v){
-                dist[u][v] = w;
+            int bestWeight = INF;
+            int bestMode = -1;
+
+            for(int mode = 0; mode < 3; mode++){
+                if(selected.isAllowed(mode)) continue;
+
+                int w = getWeight(mode,u,v,metric);
+                if(w < bestWeight){
+                    bestWeight = w;
+                    bestMode = mode;
+                }
+            }
+
+            if(bestMode != -1 && bestWeight < INF){
+                dist[u][v] = bestWeight;
                 preInfo[u][v].preVex = u;
-                preInfo[u][v].transportMode = static_cast<TransportMode>(mode);
+                preInfo[u][v].transportMode = static_cast<TransportMode>(bestMode);
             }
         }
     }
@@ -40,16 +54,34 @@ void floyd(int mode, Metric metric,vector<vector<int>>& dist,vector<vector<PreIn
     }
 }
 
-// 分别求费用/时间/距离三个方案，并输出
-void queryAllFloyd(int start, int end,int mode){
+// 按用户选择的指标和交通方式求方案，并输出
+void queryAllFloyd(int start, int end, const ModeSelection &selected,
+                   QueryObjective objective){
     vector<vector<int>> distCost, distTime, distDist;
     vector<vector<PreInfo>> preCost, preTime, preDist;
 
-    // 同一方式内，分别求三个目标
-    floyd(mode, Metric::COST, distCost, preCost);
-    floyd(mode, Metric::TIME, distTime, preTime);
-    floyd(mode, Metric::DIST, distDist, preDist);
+    // 只查用户选择的指标
+    if(objective == QueryObjective::COST){
+        floyd(selected, Metric::COST, distCost, preCost);
+        printSelectedPlanFloyd(start, end, selected, Metric::COST, distCost, preCost);
+        return;
+    }
+    if(objective == QueryObjective::TIME){
+        floyd(selected, Metric::TIME, distTime, preTime);
+        printSelectedPlanFloyd(start, end, selected, Metric::TIME, distTime, preTime);
+        return;
+    }
+    if(objective == QueryObjective::DIST){
+        floyd(selected, Metric::DIST, distDist, preDist);
+        printSelectedPlanFloyd(start, end, selected, Metric::DIST, distDist, preDist);
+        return;
+    }
 
-    printAllPlansFloyd(start, end, mode,distCost, preCost,distTime, preTime,distDist, preDist);
-    
+    // 三种指标对比
+    floyd(selected, Metric::COST, distCost, preCost);
+    floyd(selected, Metric::TIME, distTime, preTime);
+    floyd(selected, Metric::DIST, distDist, preDist);
+
+    printAllPlansFloyd(start, end, selected,
+                       distCost, preCost, distTime, preTime, distDist, preDist);
 }

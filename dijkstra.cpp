@@ -47,19 +47,33 @@ void dijkstra(int start, Metric metric, const ModeSelection &selected,
     }
 }
 
-void queryAll(int start, int end, const ModeSelection &selected) {
+void queryAll(int start, int end, const ModeSelection &selected,QueryObjective objective) {
     vector<int> distCost, distTime, distDist;
     vector<PreInfo> preCost, preTime, preDist;
 
-    //费用最少，按选择的方式混搭
+    // 只查用户选择的指标
+    if (objective == QueryObjective::COST) {
+        dijkstra(start, Metric::COST, selected, distCost, preCost);
+        printSelectedPlan(start, end, selected, Metric::COST, distCost, preCost);
+        return;
+    }
+    if (objective == QueryObjective::TIME) {
+        dijkstra(start, Metric::TIME, selected, distTime, preTime);
+        printSelectedPlan(start, end, selected, Metric::TIME, distTime, preTime);
+        return;
+    }
+    if (objective == QueryObjective::DIST) {
+        dijkstra(start, Metric::DIST, selected, distDist, preDist);
+        printSelectedPlan(start, end, selected, Metric::DIST, distDist, preDist);
+        return;
+    }
+
+    // 三种指标对比，按选择的方式混搭
     dijkstra(start, Metric::COST, selected, distCost, preCost);
-
-    //时间最短，按选择的方式混搭
     dijkstra(start, Metric::TIME, selected, distTime, preTime);
-
-    //距离最短，按选择的方式混搭
     dijkstra(start, Metric::DIST, selected, distDist, preDist);
 
     //路径输出模块，输出三个方案
-    printAllPlans(start, end, distCost, preCost, distTime, preTime, distDist, preDist);
+    printAllPlans(start, end, selected,
+                  distCost, preCost, distTime, preTime, distDist, preDist);
 }

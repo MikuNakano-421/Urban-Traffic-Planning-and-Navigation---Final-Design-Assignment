@@ -13,6 +13,21 @@ string getModeName(TransportMode mode) {
     }
 }
 
+string getModeSelectionName(const ModeSelection &selected) {
+    string result;
+    if (selected.road) result += "公路";
+    if (selected.railway) {
+        if (!result.empty()) result += "+";
+        result += "铁路";
+    }
+    if (selected.air) {
+        if (!result.empty()) result += "+";
+        result += "航空";
+    }
+    if (result.empty()) result = "无";
+    return result;
+}
+
 void printPath(int start, int end,vector<int> dist,vector<PreInfo> preInfo,Metric metric){
     //1. 标题
     if (metric == Metric::COST)      cout << "【最省钱方案】" << endl;
@@ -76,14 +91,28 @@ void printPath(int start, int end,vector<int> dist,vector<PreInfo> preInfo,Metri
          << "，总距离: " << totalDist << endl << endl;
 }
 
-void printAllPlans(int start, int end,vector<int> distCost,vector<PreInfo> preCost,vector<int> distTime,vector<PreInfo> preTime,vector<int> distDist,vector<PreInfo> preDist){
+void printAllPlans(int start, int end, const ModeSelection &selected,
+                   vector<int> distCost, vector<PreInfo> preCost,
+                   vector<int> distTime, vector<PreInfo> preTime,
+                   vector<int> distDist, vector<PreInfo> preDist){
     cout << "========== 出行方案 ==========" << endl;
     cout << "起点: " << getCityName(start)
-         << "，终点: " << getCityName(end) << endl << endl;
+         << "，终点: " << getCityName(end) << endl;
+    cout << "允许交通方式: " << getModeSelectionName(selected) << endl << endl;
 
     printPath(start, end, distCost, preCost, Metric::COST);
     printPath(start, end, distTime, preTime, Metric::TIME);
     printPath(start, end, distDist, preDist, Metric::DIST);
+}
+
+void printSelectedPlan(int start, int end, const ModeSelection &selected,
+                       Metric metric, vector<int> dist, vector<PreInfo> preInfo) {
+    cout << "========== 出行方案 ==========" << endl;
+    cout << "起点: " << getCityName(start)
+         << "，终点: " << getCityName(end) << endl;
+    cout << "允许交通方式: " << getModeSelectionName(selected) << endl << endl;
+
+    printPath(start, end, dist, preInfo, metric);
 }
 
 void printPathFloyd(int start, int end,vector<vector<int>>& dist,vector<vector<PreInfo>>& preInfo,Metric metric){
@@ -136,24 +165,40 @@ void printPathFloyd(int start, int end,vector<vector<int>>& dist,vector<vector<P
         from = s.to;
     }
     cout << endl;
+
+    // 该方案的总费用、总时间、总距离
+    cout << "该方案总费用: " << totalCost
+         << "，总时间: " << totalTime
+         << "，总距离: " << totalDist << endl << endl;
 }
 
-void printAllPlansFloyd(int start, int end, int mode,
-                        vector<vector<int>>& distCost,
-                        vector<vector<PreInfo>>& preCost,
-                        vector<vector<int>>& distTime,
-                        vector<vector<PreInfo>>& preTime,
-                        vector<vector<int>>& distDist,
-                        vector<vector<PreInfo>>& preDist)
+void printAllPlansFloyd(int start, int end, const ModeSelection &selected,
+                        vector<vector<int>>& distCost, vector<vector<PreInfo>>& preCost,
+                        vector<vector<int>>& distTime, vector<vector<PreInfo>>& preTime,
+                        vector<vector<int>>& distDist, vector<vector<PreInfo>>& preDist)
 {
-    const char* modeName[3] = {"公路", "铁路", "航空"};
-
-    cout << "========== 出行方案（Floyd，仅"
-         << modeName[mode] << "） ==========" << endl;
+    cout << "========== 出行方案（Floyd） ==========" << endl;
     cout << "起点: " << getCityName(start)
-         << "，终点: " << getCityName(end) << endl << endl;
+         << "，终点: " << getCityName(end) << endl;
+    cout << "允许交通方式: " << getModeSelectionName(selected) << endl << endl;
 
     printPathFloyd(start, end, distCost, preCost, Metric::COST);
     printPathFloyd(start, end, distTime, preTime, Metric::TIME);
     printPathFloyd(start, end, distDist, preDist, Metric::DIST);
 }
+
+void printSelectedPlanFloyd(int start, int end, const ModeSelection &selected,
+                            Metric metric, vector<vector<int>> &dist,
+                            vector<vector<PreInfo>> &preInfo) {
+    cout << "========== 出行方案（Floyd） ==========" << endl;
+    cout << "起点: " << getCityName(start)
+         << "，终点: " << getCityName(end) << endl;
+    cout << "允许交通方式: " << getModeSelectionName(selected) << endl << endl;
+
+    printPathFloyd(start, end, dist, preInfo, metric);
+}
+
+
+
+
+

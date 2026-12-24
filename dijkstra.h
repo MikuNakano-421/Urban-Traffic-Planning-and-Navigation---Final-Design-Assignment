@@ -15,6 +15,6 @@
 void dijkstra(int start, Metric metric, const ModeSelection &selected,
               vector<int> &dist, vector<PreInfo> &preInfo);
 //算出每个方案的最少搭配
-void queryAll(int start, int end, const ModeSelection &selected = ModeSelection());
+void queryAll(int start, int end, const ModeSelection &selected = ModeSelection(),QueryObjective objective = QueryObjective::ALL);
 
 #endif

@@ -2,6 +2,81 @@
 #include "menu.h"
 #include "config.h"
 
+// 读取交通方式选择：1~7 对应不同组合
+static bool readModeSelection(ModeSelection &selected){
+    int choice;
+    cout << "请选择交通方式：" << endl;
+    cout << "1. 仅公路" << endl;
+    cout << "2. 仅铁路" << endl;
+    cout << "3. 仅航空" << endl;
+    cout << "4. 公路 + 铁路" << endl;
+    cout << "5. 公路 + 航空" << endl;
+    cout << "6. 铁路 + 航空" << endl;
+    cout << "7. 三种均可" << endl;
+    cout << "请输入选择: ";
+
+    if (!(cin >> choice)) {
+        cin.clear();
+        cin.ignore(1024, '\n');
+        cout << "输入非法，请输入数字" << endl;
+        return false;
+    }
+
+    if (choice == 1) {
+        selected = ModeSelection(true, false, false);
+    } else if (choice == 2) {
+        selected = ModeSelection(false, true, false);
+    } else if (choice == 3) {
+        selected = ModeSelection(false, false, true);
+    } else if (choice == 4) {
+        selected = ModeSelection(true, true, false);
+    } else if (choice == 5) {
+        selected = ModeSelection(true, false, true);
+    } else if (choice == 6) {
+        selected = ModeSelection(false, true, true);
+    } else if (choice == 7) {
+        selected = ModeSelection(true, true, true);
+    } else {
+        cout << "无效选择" << endl;
+        return false;
+    }
+
+    return true;
+}
+
+// 读取查询指标：费用、时间、距离或三种对比
+static bool readQueryObjective(QueryObjective &objective){
+    int choice;
+    cout << "请选择查询指标：" << endl;
+    cout << "1. 费用最少" << endl;
+    cout << "2. 时间最短" << endl;
+    cout << "3. 距离最短" << endl;
+    cout << "4. 三种方案对比" << endl;
+    cout << "请输入选择: ";
+
+    if (!(cin >> choice)) {
+        cin.clear();
+        cin.ignore(1024, '\n');
+        cout << "输入非法，请输入数字" << endl;
+        return false;
+    }
+
+    if (choice == 1) {
+        objective = QueryObjective::COST;
+    } else if (choice == 2) {
+        objective = QueryObjective::TIME;
+    } else if (choice == 3) {
+        objective = QueryObjective::DIST;
+    } else if (choice == 4) {
+        objective = QueryObjective::ALL;
+    } else {
+        cout << "无效选择" << endl;
+        return false;
+    }
+
+    return true;
+}
+
 void handleAddCity() {
     string name;
     cout << "请输入城市名称: ";
@@ -80,7 +155,7 @@ void handleQuery(){
     int start = getCityId(startName);
     int end   = getCityId(endName);
 
-     if (start == -1 || end == -1) {
+    if (start == -1 || end == -1) {
         cout << "城市不存在" << endl;
         return;
     }
@@ -89,24 +164,16 @@ void handleQuery(){
         return;
     }
 
-    queryAll(start, end);
+    ModeSelection selected;
+    if (!readModeSelection(selected)) return;
+
+    QueryObjective objective;
+    if (!readQueryObjective(objective)) return;
+
+    queryAll(start, end, selected, objective);
 }
 
 void handleQueryFloyd(){
-    int modeChoice;
-    cout << "请选择交通方式：" << endl;
-    cout << "1. 公路" << endl;
-    cout << "2. 铁路" << endl;
-    cout << "3. 航空" << endl;
-    cout << "请输入选择: ";
-    cin >> modeChoice;
-
-    if (modeChoice < 1 || modeChoice > 3) {
-        cout << "无效选择" << endl;
-        return;
-    }
-    int mode = modeChoice - 1;
-
     string startName, endName;
     cout << "请输入起点城市: ";
     cin >> startName;
@@ -125,7 +192,13 @@ void handleQueryFloyd(){
         return;
     }
 
-    queryAllFloyd(start, end, mode);
+    ModeSelection selected;
+    if (!readModeSelection(selected)) return;
+
+    QueryObjective objective;
+    if (!readQueryObjective(objective)) return;
+
+    queryAllFloyd(start, end, selected, objective);
 }
 
 void handleSave(){
