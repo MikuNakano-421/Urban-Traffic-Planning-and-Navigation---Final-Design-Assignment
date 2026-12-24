@@ -6,8 +6,8 @@ void printMenu() {
     cout << "2. 添加公路线路" << endl;
     cout << "3. 添加铁路线路" << endl;
     cout << "4. 添加航空线路" << endl;
-    cout << "5. 查询最优出行方案(Dijkstra,三方式混搭)" << endl;
-    cout << "6. 查询指定交通方式的出行方案(Floyd)" << endl;
+    cout << "5. 查询最优出行方案(Dijkstra,自选交通方式与指标)" << endl;
+    cout << "6. 查询出行方案(Floyd,自选交通方式与指标)" << endl;
     cout << "7. 打印交通图" << endl;
     cout << "8. 保存文件" << endl;
     cout << "9. 加载文件" << endl;
