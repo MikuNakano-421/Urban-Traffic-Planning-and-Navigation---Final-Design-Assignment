@@ -19,6 +19,12 @@ void addEdge(int mode,int u,int v,int cost,int time,int dist){
     
 }
 
+bool removeEdge(int mode, int u, int v) {
+    if (!hasEdge(mode, u, v)) return false;
+    graph[mode][u][v] = EdgeInfo();
+    return true;
+}
+
 int getWeight(int mode, int u, int v, Metric metric){
 
     if (mode < 0 || mode >= 3) return INF;

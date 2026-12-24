@@ -13,6 +13,7 @@ using namespace std;
 
 //添加有向边
 void addEdge(int mode,int u,int v,int cost,int time,int dist);
+bool removeEdge(int mode, int u, int v);
 //取给定数据的边权重
 int getWeight(int mode, int u, int v, Metric metric);
 //打印图
