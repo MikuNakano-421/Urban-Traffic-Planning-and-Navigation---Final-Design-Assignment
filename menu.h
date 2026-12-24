@@ -11,6 +11,8 @@
 void handleAddCity();
 //添加边
 void handleAddEdge(int mode);
+void handleConnectivity();
+void handleRemoveEdge();
 //打印最短路径(迪杰斯特拉)
 void handleQuery();
 //打印一个交通方式最优方案（弗洛伊德）
