@@ -1,0 +1,67 @@
+#include "menu.h"
+
+void printMenu() {
+    cout << "\n=== 城市间交通规划与导航 ===" << endl;
+    cout << "1. 添加城市" << endl;
+    cout << "2. 添加公路线路" << endl;
+    cout << "3. 添加铁路线路" << endl;
+    cout << "4. 添加航空线路" << endl;
+    cout << "5. 查询最优出行方案(Dijkstra,三方式混搭)" << endl;
+    cout << "6. 查询指定交通方式的出行方案(Floyd)" << endl;
+    cout << "7. 打印交通图" << endl;
+    cout << "8. 保存文件" << endl;
+    cout << "9. 加载文件" << endl;
+    cout << "0. 退出" << endl;
+    cout << "请输入选择: ";
+}
+
+int main(){
+    int choice = 0;
+
+    while(true){
+        printMenu();
+
+        if (!(cin >> choice)) {
+            cin.clear();
+            cin.ignore(1024, '\n');
+            cout << "输入非法，请输入数字" << endl;
+            continue;
+        }
+
+        switch(choice){
+            case 1:
+                handleAddCity();
+                break;
+            case 2:
+                handleAddEdge(0);
+                break;
+            case 3:
+                handleAddEdge(1);
+                break;
+            case 4:
+                handleAddEdge(2);
+                break;
+            case 5:
+                handleQuery();
+                break;
+            case 6:
+                handleQueryFloyd();
+                break;
+            case 7:
+                printGraph();
+                break;
+            case 8:
+                handleSave();
+                break;
+            case 9:
+                handleLoad();
+                break;
+            case 0:
+                cout << "退出程序" << endl;
+                return 0;
+            default:
+                cout << "无效选择，请重新输入" << endl;
+                break;
+        }
+    }
+}

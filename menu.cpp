@@ -1,0 +1,152 @@
+
+#include "menu.h"
+#include "config.h"
+
+void handleAddCity() {
+    string name;
+    cout << "请输入城市名称: ";
+    cin >> name;
+
+    if (name.empty()) {
+        cout << "城市名称不能为空" << endl;
+        return;
+    }
+
+    int n = getCityNum();
+    int id = addCity(name);
+
+    if (id == -1) {
+        cout << "城市数量已达上限（最多 " << MAXN << " 个）" << endl;
+        return;
+    }
+
+    if (getCityNum() == n) {
+        cout << "城市已存在，编号为 " << id << endl;
+    } else {
+        cout << "添加成功，城市 " << name << " 的编号为 " << id << endl;
+    }
+}
+
+void handleAddEdge(int mode){
+    string modeName;
+    if (mode == 0) modeName = "公路";
+    else if (mode == 1) modeName = "铁路";
+    else modeName = "航空";
+
+    string uName,vName;
+    int cost,time,dist;
+
+    cout << "请输入" << modeName << "起点城市: ";
+    cin >> uName;
+    cout << "请输入" << modeName << "终点城市: ";
+    cin >> vName;
+
+    int u = getCityId(uName);
+    int v = getCityId(vName);
+
+    if (u == -1 || v == -1) {
+        cout << "城市不存在，请先添加城市" << endl;
+        return;
+    }
+    if (u == v) {
+        cout << "起点和终点不能相同" << endl;
+        return;
+    }
+
+    cout << "请输入费用: ";
+    cin >> cost;
+    cout << "请输入时间: ";
+    cin >> time;
+    cout << "请输入距离: ";
+    cin >> dist;
+
+    if (cost < 0 || time < 0 || dist < 0) {
+        cout << "费用/时间/距离不能为负数" << endl;
+        return;
+    }
+
+    addEdge(mode, u, v, cost, time, dist);
+    cout << "添加成功: " << uName << " -> " << vName
+         << "（" << modeName << "）" << endl;
+}
+
+void handleQuery(){
+    string startName, endName;
+    cout << "请输入起点城市: ";
+    cin >> startName;
+    cout << "请输入终点城市: ";
+    cin >> endName;
+
+    int start = getCityId(startName);
+    int end   = getCityId(endName);
+
+     if (start == -1 || end == -1) {
+        cout << "城市不存在" << endl;
+        return;
+    }
+    if (start == end) {
+        cout << "起点和终点相同，费用/时间/距离均为 0" << endl;
+        return;
+    }
+
+    queryAll(start, end);
+}
+
+void handleQueryFloyd(){
+    int modeChoice;
+    cout << "请选择交通方式：" << endl;
+    cout << "1. 公路" << endl;
+    cout << "2. 铁路" << endl;
+    cout << "3. 航空" << endl;
+    cout << "请输入选择: ";
+    cin >> modeChoice;
+
+    if (modeChoice < 1 || modeChoice > 3) {
+        cout << "无效选择" << endl;
+        return;
+    }
+    int mode = modeChoice - 1;
+
+    string startName, endName;
+    cout << "请输入起点城市: ";
+    cin >> startName;
+    cout << "请输入终点城市: ";
+    cin >> endName;
+
+    int start = getCityId(startName);
+    int end   = getCityId(endName);
+
+    if (start == -1 || end == -1) {
+        cout << "城市不存在" << endl;
+        return;
+    }
+    if (start == end) {
+        cout << "起点和终点相同，费用/时间/距离均为 0" << endl;
+        return;
+    }
+
+    queryAllFloyd(start, end, mode);
+}
+
+void handleSave(){
+    string filename;
+    cout << "请输入保存文件名: ";
+    cin >> filename;
+
+    if (saveGraph(filename))
+        cout << "保存成功" << endl;
+    else
+        cout << "保存失败" << endl;
+}
+
+void handleLoad(){
+    string filename;
+    cout << "请输入加载文件名: ";
+    cin >> filename;
+
+    if (loadGraph(filename))
+        cout << "加载成功，共 " << getCityNum() << " 个城市" << endl;
+    else
+        cout << "加载失败" << endl;
+}
+
