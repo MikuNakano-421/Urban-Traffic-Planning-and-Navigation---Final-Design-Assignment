@@ -11,6 +11,7 @@ void printMenu() {
     cout << "7. 打印交通图" << endl;
     cout << "8. 保存文件" << endl;
     cout << "9. 加载文件" << endl;
+    cout << "10. 道路修建（最小生成树）" << endl;
     cout << "0. 退出" << endl;
     cout << "请输入选择: ";
 }
@@ -55,6 +56,9 @@ int main(){
                 break;
             case 9:
                 handleLoad();
+                break;
+            case 10:
+                handleMST();
                 break;
             case 0:
                 cout << "退出程序" << endl;

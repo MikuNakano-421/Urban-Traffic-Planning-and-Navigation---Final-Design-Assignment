@@ -1,6 +1,7 @@
 
 #include "menu.h"
 #include "config.h"
+#include "mst.h"
 
 // 读取交通方式选择：1~7 对应不同组合
 static bool readModeSelection(ModeSelection &selected){
@@ -223,3 +224,6 @@ void handleLoad(){
         cout << "加载失败" << endl;
 }
 
+void handleMST(){
+    queryRoadMST();
+}
