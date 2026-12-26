@@ -174,7 +174,7 @@ void handleConnectivity() {
 
     int start, end;
     if (!readEndpoints(start, end)) return;
-    bool reachable = choice == 1 ? isReachable(start, end) : isReachableDFS(start, end);
+    bool reachable = choice == 1 ? isReachableBFS(start, end) : isReachableDFS(start, end);
     cout << (choice == 1 ? "BFS " : "DFS ")
          << getCityName(start) << " -> " << getCityName(end)
          << (reachable ? " 可达" : " 不可达") << endl;
