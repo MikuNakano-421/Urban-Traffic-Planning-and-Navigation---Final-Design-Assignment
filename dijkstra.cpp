@@ -12,7 +12,6 @@ void dijkstra(int start, Metric metric, const ModeSelection &selected,
     int n = getCityNum();
 
     //初始化
-    vector<bool> visited(n,false);
     dist.assign(n,INF);
     preInfo.assign(n, PreInfo{-1, TransportMode::ROAD});
     dist[start] = 0;
