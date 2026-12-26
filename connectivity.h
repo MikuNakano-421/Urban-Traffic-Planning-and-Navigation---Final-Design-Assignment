@@ -8,6 +8,7 @@ using namespace std;
 
 // 按当前交通图的线路方向判断是否可达，允许换乘。
 bool isReachable(int start, int end);
+bool isReachableDFS(int start, int end);
 
 // DFS 版本
 // start: 起点城市编号, target: 终点城市编号

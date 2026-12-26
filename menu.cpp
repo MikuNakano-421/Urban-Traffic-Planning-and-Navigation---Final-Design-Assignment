@@ -164,10 +164,20 @@ static bool readEndpoints(int& start, int& end) {
 }
 
 void handleConnectivity() {
+    int choice;
+    cout << "请选择搜索算法（1 BFS 广度优先，2 DFS 深度优先）: ";
+    if (!(cin >> choice)) return;
+    if (choice != 1 && choice != 2) {
+        cout << "无效选择，请输入 1 或 2" << endl;
+        return;
+    }
+
     int start, end;
     if (!readEndpoints(start, end)) return;
-    cout << getCityName(start) << " -> " << getCityName(end)
-         << (isReachable(start, end) ? " 可达" : " 不可达") << endl;
+    bool reachable = choice == 1 ? isReachable(start, end) : isReachableDFS(start, end);
+    cout << (choice == 1 ? "BFS " : "DFS ")
+         << getCityName(start) << " -> " << getCityName(end)
+         << (reachable ? " 可达" : " 不可达") << endl;
 }
 
 void handleRemoveEdge() {
