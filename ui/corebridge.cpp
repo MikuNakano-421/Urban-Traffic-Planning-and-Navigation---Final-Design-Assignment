@@ -46,7 +46,7 @@ QString runQuery(int start, int end,
 }
 
 bool checkReachable(int start, int end) {
-    return isReachable(start, end);
+    return isReachableDFS(start, end);
 }
 
 MSTResult runMST() {
