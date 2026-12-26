@@ -60,7 +60,3 @@ bool isReachableBFS(int start, int end) {
     }
     return false;
 }
-
-bool isReachable(int start, int end) {
-    return isReachableBFS(start, end);
-}
