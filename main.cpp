@@ -14,6 +14,9 @@ void printMenu() {
     cout << "10. 判断城市连通性（BFS/DFS，允许换乘）" << endl;
     cout << "11. 删除单向线路" << endl;
     cout << "12. 道路修建（最小生成树）" << endl;
+    cout << "13. 查询所有可行路线（按单一指标排序）" << endl;
+    cout << "14. 交通网络环路检测" << endl;
+    cout << "15. 查找城市并排序所有可达目的地" << endl;
     cout << "0. 退出" << endl;
     cout << "请输入选择: ";
 }
@@ -68,6 +71,15 @@ int main(){
                 break;
             case 12:
                 handleMST();
+                break;
+            case 13:
+                handleAllPaths();
+                break;
+            case 14:
+                handleCycleDetection();
+                break;
+            case 15:
+                handleReachableCities();
                 break;
             case 0:
                 cout << "退出程序" << endl;

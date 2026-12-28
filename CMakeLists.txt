@@ -23,6 +23,7 @@ endfunction()
 
 # 核心算法库：继续使用全局数组和自由函数，不引入 Qt
 add_library(transport_core STATIC
+    allPaths.cpp
     graph.cpp
     cityMap.cpp
     fileio.cpp

@@ -8,6 +8,7 @@
                 "-fdiagnostics-color=always",
                 "-g",
                 "-std=c++17",
+                "${workspaceFolder}\\allPaths.cpp",
                 "${workspaceFolder}\\cityMap.cpp",
                 "${workspaceFolder}\\connectivity.cpp",
                 "${workspaceFolder}\\dijkstra.cpp",

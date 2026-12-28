@@ -24,6 +24,9 @@ void handleSave();
 void handleLoad();
 // 道路修建（最小生成树）
 void handleMST();
+void handleAllPaths();
+void handleCycleDetection();
+void handleReachableCities();
 
 
 #endif
