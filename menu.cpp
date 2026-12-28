@@ -3,6 +3,9 @@
 #include "config.h"
 #include "mst.h"
 #include "connectivity.h"
+#include "allPaths.h"
+#include "pathprinter.h"
+#include <algorithm>
 
 // 读取交通方式选择：1~7 对应不同组合
 static bool readModeSelection(ModeSelection &selected){
@@ -273,4 +276,104 @@ void handleLoad(){
 
 void handleMST(){
     queryRoadMST();
+}
+
+void handleCycleDetection() {
+    const auto cycle = findTrafficCycle();
+    if (cycle.empty()) {
+        cout << "交通网络中不存在有向环路" << endl;
+        return;
+    }
+    cout << "发现有向环路: " << getCityName(cycle.front());
+    for (size_t i = 1; i < cycle.size(); ++i) {
+        cout << " -> " << getCityName(cycle[i]);
+    }
+    cout << endl;
+}
+
+// 菜单 13 和 15 共用一个排序指标，分别返回算法参数和显示名称。
+static bool readSortMetric(Metric& metric, string& label) {
+    cout << "请选择升序排序指标（1 总费用，2 总时间，3 总距离）: ";
+    int choice;
+    if (!(cin >> choice) || choice < 1 || choice > 3) {
+        cout << "无效选择，请输入 1 至 3" << endl;
+        return false;
+    }
+    const Metric metrics[] = {Metric::COST, Metric::TIME, Metric::DIST};
+    const char* labels[] = {"总费用", "总时间", "总距离"};
+    metric = metrics[choice - 1];
+    label = labels[choice - 1];
+    return true;
+}
+
+void handleReachableCities() {
+    string name;
+    cout << "请输入出发城市: ";
+    if (!(cin >> name)) return;
+    int start = getCityId(name);
+    if (start == -1) {
+        cout << "城市不存在" << endl;
+        return;
+    }
+
+    Metric metric;
+    string label;
+    if (!readSortMetric(metric, label)) return;
+
+    // 一次单源搜索得到所有目的地的最优值和前驱，允许三种方式换乘。
+    vector<int> dist;
+    vector<PreInfo> preInfo;
+    dijkstra(start, metric, ModeSelection(), dist, preInfo);
+    vector<int> cities;
+    for (int v = 0; v < getCityNum(); ++v) {
+        if (v != start && dist[v] != INF) cities.push_back(v);
+    }
+    if (cities.empty()) {
+        cout << "从 " << name << " 无法到达其他城市" << endl;
+        return;
+    }
+
+    // 仅按所选指标排序，同值时保持原城市编号顺序。
+    stable_sort(cities.begin(), cities.end(), [&](int a, int b) {
+        return dist[a] < dist[b];
+    });
+    cout << "从 " << name << " 可到达 " << cities.size() << " 个城市，按"
+         << label << "升序排列" << endl;
+    for (size_t i = 0; i < cities.size(); ++i) {
+        cout << i + 1 << ". " << getCityName(cities[i]) << " ";
+        printPath(start, cities[i], dist, preInfo, metric);
+    }
+}
+
+void handleAllPaths() {
+    int start, end;
+    if (!readEndpoints(start, end)) return;
+    if (start == end) {
+        cout << "起点和终点相同，无需出行，费用、时间和距离均为 0" << endl;
+        return;
+    }
+
+    ModeSelection selected;
+    if (!readModeSelection(selected)) return;
+    Metric metric;
+    string label;
+    if (!readSortMetric(metric, label)) return;
+    const char* modes[] = {"公路", "铁路", "航空"};
+    auto routes = findAllPaths(start, end, selected, metric);
+    if (routes.empty()) {
+        cout << "所选交通方式下无可行路线" << endl;
+        return;
+    }
+
+    cout << "共找到 " << routes.size() << " 条路线，按" << label << "升序排列" << endl;
+    for (size_t i = 0; i < routes.size(); ++i) {
+        const Route& route = routes[i];
+        cout << i + 1 << ". " << getCityName(start);
+        for (const PathStep& step : route.steps) {
+            int mode = static_cast<int>(step.info.transportMode);
+            cout << " --" << modes[mode] << "--> " << getCityName(step.to);
+        }
+        cout << "  总费用: " << route.cost << "  总时间: " << route.time
+             << "  总距离: " << route.dist << '\n';
+    }
 }
