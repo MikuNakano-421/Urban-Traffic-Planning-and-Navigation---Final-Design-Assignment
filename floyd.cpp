@@ -24,7 +24,7 @@ void floyd(const ModeSelection &selected, Metric metric,
             int bestMode = -1;
 
             for(int mode = 0; mode < 3; mode++){
-                if(selected.isAllowed(mode)) continue;
+                if(!selected.isAllowed(mode)) continue;
 
                 int w = getWeight(mode,u,v,metric);
                 if(w < bestWeight){

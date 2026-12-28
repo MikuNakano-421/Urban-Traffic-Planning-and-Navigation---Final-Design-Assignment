@@ -2,3 +2,7 @@
 *.o
 .vscode/
 
+# Qt Creator 本地配置与构建目录
+.qtcreator/
+build/
+
